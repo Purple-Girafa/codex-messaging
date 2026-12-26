@@ -1,0 +1,21 @@
+#!/bin/sh
+# Install the shared NATS wire implementation beside this plugin.
+set -eu
+script_dir=$(cd "$(dirname "$0")" && pwd)
+wire_dir=${CODEX_NATS_WIRE:-"$HOME/.local/share/codex-nats/wire-f2"}
+revision=b2b2bc27725e3e1ee16ada914de9b9ac7664a526
+if [ ! -e "$wire_dir" ]; then
+    mkdir -p "$(dirname "$wire_dir")"
+    wire_source=${CODEX_NATS_WIRE_REPO:-https://github.com/Purple-Girafa/claude-code-messaging.git}
+    if [ -n "${CODEX_NATS_WIRE_BUNDLE:-}" ]; then
+        [ -f "$CODEX_NATS_WIRE_BUNDLE" ] || { echo 'NATS wire bundle not found' >&2; exit 1; }
+        wire_source=$(cd "$(dirname -- "$CODEX_NATS_WIRE_BUNDLE")" && pwd)/$(basename -- "$CODEX_NATS_WIRE_BUNDLE")
+    fi
+    git clone --no-checkout -- "$wire_source" "$wire_dir"
+    git -C "$wire_dir" checkout --detach "$revision"
+fi
+cd "$wire_dir"
+[ "$(git rev-parse HEAD)" = "$revision" ] || { echo 'Unexpected wire revision' >&2; exit 1; }
+git diff --quiet HEAD -- || exit 1
+bun install --frozen-lockfile
+python3 "$script_dir/extend-wire.py" "$PWD"

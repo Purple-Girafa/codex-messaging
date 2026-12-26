@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "nats": {
+      "command": "./bridge.py",
+      "args": [],
+      "env_vars": [
+        "CODEX_HOME",
+        "PATH",
+        "NATS_STATE_DIR",
+        "CODEX_NATS_WIRE",
+        "CODEX_NATS_AGENT",
+        "CODEX_FLEET_AGENT",
+        "CODEX_NATS_PEERS_FILE",
+        "NATS_SESSION_NAME",
+        "CODEX_NATS_EVENTS",
+        "CODEX_NATS_SOCKET",
+        "CODEX_NATS_CODEX",
+        "CODEX_NATS_BUN"
+      ],
+      "cwd": "./"
+    }
+  }
+}
